@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "hardscan"
 version = "0.1.0"
 description = "Local, dependency-free scanner for leaked secrets, risky code and vulnerable dependencies"
+readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.9"
 dependencies = []
 

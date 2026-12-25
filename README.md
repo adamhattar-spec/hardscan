@@ -3,13 +3,17 @@
 Finds leaked secrets, risky code and vulnerable dependencies in a project.
 Runs locally on Python 3.9+ with no third-party packages.
 
+This is an early version, and nobody independent has reviewed its security. It is not on PyPI: the package
+named `hardscan` there is an unrelated project, so do not `pip install hardscan`.
+
 ## Use
 
 ```bash
-python3 -I hardscan.py /path/to/project
+git clone https://github.com/adamhattar-spec/hardscan.git
+python3 -I hardscan/hardscan.py /path/to/project
 ```
 
-Or install it with `pip install .` and run `hardscan /path/to/project`.
+Or run `pip install .` inside the `hardscan` folder, then `hardscan /path/to/project`.
 
 | Option | Effect |
 | --- | --- |
@@ -36,8 +40,8 @@ that could not be checked gives `2`, so a build never passes on a partial scan.
 
 ## In CI and before commits
 
-Both need this project in a git repository that your other projects can reach. Replace `OWNER` with its owner,
-and `COMMIT` with the full commit ID you want to use, so that later changes cannot reach you unnoticed.
+Replace `COMMIT` with the full ID of the hardscan commit you want to use, so that later changes cannot reach you
+unnoticed.
 
 **GitHub Actions:** save this as `.github/workflows/hardscan.yml` in the project to scan.
 
@@ -57,7 +61,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: OWNER/hardscan@COMMIT
+      - uses: adamhattar-spec/hardscan@COMMIT
         with:
           history: "true"
 ```
@@ -80,14 +84,13 @@ and run `pre-commit install`. It checks only the files being committed, so an ig
 
 ```yaml
 repos:
-  - repo: https://github.com/OWNER/hardscan
+  - repo: https://github.com/adamhattar-spec/hardscan
     rev: COMMIT
     hooks:
       - id: hardscan
 ```
 
-To add options, end the list with `--`: `args: ["--fail-on=high", "--"]`. Before hardscan is published
-anywhere, a copy on your own machine works too:
+To add options, end the list with `--`: `args: ["--fail-on=high", "--"]`. A copy on your own machine works too:
 
 ```yaml
 repos:
@@ -149,3 +152,7 @@ python3 -m unittest discover -s tests
 ```
 
 See [THREAT_MODEL.md](THREAT_MODEL.md) for how the scanner protects itself.
+
+## License
+
+[MIT](LICENSE)
