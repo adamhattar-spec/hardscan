@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hardscan"
+version = "0.1.0"
+description = "Local, dependency-free scanner for leaked secrets, risky code and vulnerable dependencies"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+hardscan = "hardscan.cli:main"
+
+[tool.setuptools]
+packages = ["hardscan"]

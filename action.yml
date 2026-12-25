@@ -1,0 +1,60 @@
+name: hardscan
+description: Find leaked secrets, risky code and vulnerable dependencies
+inputs:
+  path:
+    description: Folder to scan
+    default: "."
+  fail-on:
+    description: Lowest severity that fails the job (low, medium, high or critical)
+    default: medium
+  history:
+    description: Set to "true" to search old commits too. Needs fetch-depth 0 on the checkout step.
+    default: "false"
+  online:
+    description: Set to "true" to look up known vulnerabilities. Sends public package names and versions to osv.dev.
+    default: "false"
+  baseline:
+    description: Baseline file of accepted findings
+    default: ""
+  exclude:
+    description: Paths to skip, one pattern per line
+    default: ""
+  sarif-file:
+    description: Also write a SARIF report to this file
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      # Inputs go through the environment so that their text is never run as code.
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_HISTORY: ${{ inputs.history }}
+        INPUT_ONLINE: ${{ inputs.online }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_EXCLUDE: ${{ inputs.exclude }}
+        INPUT_SARIF: ${{ inputs.sarif-file }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: |
+        args=("--fail-on=$INPUT_FAIL_ON")
+        for option in history online; do
+          name="INPUT_$(printf %s "$option" | tr a-z A-Z)"
+          case "${!name}" in
+            true) args+=("--$option") ;;
+            false) ;;
+            *) echo "hardscan: '$option' must be true or false"; exit 2 ;;
+          esac
+        done
+        if [ -n "$INPUT_BASELINE" ]; then args+=("--baseline=$INPUT_BASELINE"); fi
+        if [ -n "$INPUT_SARIF" ]; then args+=("--sarif-file=$INPUT_SARIF"); fi
+        while IFS= read -r pattern; do
+          if [ -n "$pattern" ]; then args+=("--exclude=$pattern"); fi
+        done <<< "$INPUT_EXCLUDE"
+        # File names from the scanned project are printed, so workflow commands are off meanwhile.
+        token="$(python3 -I -c 'import secrets; print(secrets.token_hex(16))')"
+        echo "::stop-commands::$token"
+        status=0
+        python3 -I "$ACTION_DIR/hardscan.py" "${args[@]}" -- "$INPUT_PATH" || status=$?
+        echo "::$token::"
+        exit "$status"

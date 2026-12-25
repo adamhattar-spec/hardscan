@@ -1,0 +1,8 @@
+- id: hardscan
+  name: hardscan
+  description: Find leaked secrets and risky code in the files being committed.
+  entry: hardscan
+  language: python
+  # "--" stops a file named like an option from being read as one.
+  args: ["--"]
+  require_serial: true
